@@ -1,4 +1,4 @@
-name: Build Worick B. Slyness
+name: Build Slyness
 
 on:
   workflow_dispatch:
