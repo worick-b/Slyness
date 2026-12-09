@@ -21,10 +21,11 @@ jobs:
           path: external/KiraThorneUI
           sparse-checkout: include
 
-      - name: Build Slyness.exe (C++17 / MinGW-w64)
+      - name: Build Worick-B.Slyness.exe (C++17 / MinGW-w64)
         shell: bash
         run: |
-          g++ main.cpp -Iexternal/KiraThorneUI/include -o "Worick-B.Slyness.exe" \
+          windres resource.rc -O coff -o resource.res
+          g++ main.cpp resource.res -Iexternal/KiraThorneUI/include -o "Worick-B.Slyness.exe" \
             -std=c++17 -DUNICODE -D_UNICODE -mwindows -static \
             -Os -pipe -fno-math-errno -fno-trapping-math -fno-rtti \
             -ffunction-sections -fdata-sections -Wl,--gc-sections -s \
@@ -39,3 +40,4 @@ jobs:
           name: Latest Build
           files: Worick-B.Slyness.exe
           make_latest: true
+          fail_on_unmatched_files: true
