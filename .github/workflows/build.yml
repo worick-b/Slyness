@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: include
 
       - name: Build Slyness.exe (C++17 / MinGW-w64)
-        shell: pwsh
+        shell: bash
         run: |
           g++ main.cpp -Iexternal/KiraThorneUI/include -o "Worick-B.Slyness.exe" \
             -std=c++17 -DUNICODE -D_UNICODE -mwindows -static \
