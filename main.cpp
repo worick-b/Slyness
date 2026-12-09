@@ -1,12 +1,12 @@
 // ============================================================================
-// Slyness — Hardware Display Brightness & Gamma Controller (C++20 Modern)
+// Slyness — Hardware Display Brightness & Gamma Controller (C++17)
 // Built with KiraThorneUI
 // ============================================================================
 #include "KiraThorneUI.h"
 #include <commctrl.h>
 #include <commdlg.h>
 #include <array>
-#include <format>
+#include <cstdio>
 #include <fstream>
 #include <string>
 #include <string_view>
@@ -63,8 +63,10 @@ void SetStartWithWindows(bool enable) {
     if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE, &hRun) == ERROR_SUCCESS) {
         if (enable) {
             std::array<wchar_t, MAX_PATH> exeBuf{};
-            DWORD len = GetModuleFileNameW(nullptr, exeBuf.data(), static_cast<DWORD>(exeBuf.size()));
-            std::wstring cmd = std::format(L"\"{}\" --minimized", std::wstring_view(exeBuf.data(), len));
+            GetModuleFileNameW(nullptr, exeBuf.data(), static_cast<DWORD>(exeBuf.size()));
+            std::wstring cmd = L"\"";
+            cmd += exeBuf.data();
+            cmd += L"\" --minimized";
             RegSetValueExW(hRun, L"Slyness", 0, REG_SZ,
                            reinterpret_cast<const BYTE*>(cmd.c_str()),
                            static_cast<DWORD>((cmd.size() + 1) * sizeof(wchar_t)));
@@ -113,7 +115,10 @@ bool ExportPresetDialog(HWND owner) {
     std::ofstream out(fileBuf.data(), std::ios::trunc);
     if (!out.is_open()) return false;
 
-    out << std::format("[Slyness]\nBrightness={:.2f}\nGamma={:.2f}\n", g_app.brightness, g_app.gamma);
+    std::array<char, 128> textBuf{};
+    std::snprintf(textBuf.data(), textBuf.size(), "[Slyness]\nBrightness=%.2f\nGamma=%.2f\n",
+                  g_app.brightness, g_app.gamma);
+    out << textBuf.data();
     return true;
 }
 
@@ -135,10 +140,10 @@ bool ImportPresetDialog(HWND owner) {
     std::string line;
     bool loadedAny = false;
     while (std::getline(in, line)) {
-        if (line.starts_with("Brightness=")) {
+        if (line.rfind("Brightness=", 0) == 0) {
             g_app.brightness = std::clamp(std::stof(line.substr(11)), 0.30f, 1.00f);
             loadedAny = true;
-        } else if (line.starts_with("Gamma=")) {
+        } else if (line.rfind("Gamma=", 0) == 0) {
             g_app.gamma = std::clamp(std::stof(line.substr(6)), 0.50f, 2.20f);
             loadedAny = true;
         }
@@ -239,7 +244,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR lpCmdLine, int) {
 
     if (!ui.Create("Slyness", 370, 340)) return 1;
 
-    if (lpCmdLine && std::string_view(lpCmdLine).contains("--minimized")) {
+    if (lpCmdLine && std::string_view(lpCmdLine).find("--minimized") != std::string_view::npos) {
         ShowWindow(ui.hwnd, SW_HIDE);
     }
 
@@ -253,8 +258,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR lpCmdLine, int) {
 
     ui.Run([&](KTUI::Context& ctx) {
         if (auto panel = ctx.Panel("Controle de Hardware (GPU LUT)")) {
+            std::array<char, 64> labelBuf{};
             int pct = static_cast<int>(std::round(g_app.brightness * 100.0f));
-            ctx.Text(std::format("Brilho: {}%", pct), true);
+            std::snprintf(labelBuf.data(), labelBuf.size(), "Brilho: %d%%", pct);
+            ctx.Text(labelBuf.data(), true);
             if (ctx.SliderFloat(g_app.brightness, 0.30f, 1.00f, -1, 24)) {
                 ApplyDisplayGamma(g_app.brightness, g_app.gamma);
                 SaveSettingsToRegistry();
@@ -263,7 +270,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR lpCmdLine, int) {
 
             ctx.Spacing(4);
 
-            ctx.Text(std::format("Gama: {:.2f}", g_app.gamma), true);
+            std::snprintf(labelBuf.data(), labelBuf.size(), "Gama: %.2f", g_app.gamma);
+            ctx.Text(labelBuf.data(), true);
             if (ctx.SliderFloat(g_app.gamma, 0.50f, 2.20f, -1, 24)) {
                 ApplyDisplayGamma(g_app.brightness, g_app.gamma);
                 SaveSettingsToRegistry();
