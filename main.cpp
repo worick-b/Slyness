@@ -1,5 +1,5 @@
 // ============================================================================
-// Slyness — Hardware Display Brightness & Gamma Controller (C++17)
+// Worick B. Slyness — Hardware Display Brightness & Gamma Controller (C++17)
 // Built with KiraThorneUI
 // ============================================================================
 #include "KiraThorneUI.h"
@@ -27,7 +27,7 @@ static AppState g_app;
 
 void SaveSettingsToRegistry() {
     HKEY hKey = nullptr;
-    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Slyness", 0, nullptr,
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Worick-B.Slyness", 0, nullptr,
                         REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr, &hKey, nullptr) == ERROR_SUCCESS) {
         DWORD bVal = static_cast<DWORD>(std::round(g_app.brightness * 100.0f));
         DWORD gVal = static_cast<DWORD>(std::round(g_app.gamma * 100.0f));
@@ -39,7 +39,7 @@ void SaveSettingsToRegistry() {
 
 void LoadSettingsFromRegistry() {
     HKEY hKey = nullptr;
-    if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Slyness", 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Worick-B.Slyness", 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
         DWORD val = 0, sz = sizeof(val);
         if (RegQueryValueExW(hKey, L"Brightness", nullptr, nullptr, reinterpret_cast<BYTE*>(&val), &sz) == ERROR_SUCCESS) {
             g_app.brightness = std::clamp(val / 100.0f, 0.30f, 1.00f);
@@ -53,7 +53,7 @@ void LoadSettingsFromRegistry() {
 
     HKEY hRun = nullptr;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_READ, &hRun) == ERROR_SUCCESS) {
-        g_app.startWithWin = (RegQueryValueExW(hRun, L"Slyness", nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS);
+        g_app.startWithWin = (RegQueryValueExW(hRun, L"Worick-B.Slyness", nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS);
         RegCloseKey(hRun);
     }
 }
@@ -67,11 +67,11 @@ void SetStartWithWindows(bool enable) {
             std::wstring cmd = L"\"";
             cmd += exeBuf.data();
             cmd += L"\" --minimized";
-            RegSetValueExW(hRun, L"Slyness", 0, REG_SZ,
+            RegSetValueExW(hRun, L"Worick-B.Slyness", 0, REG_SZ,
                            reinterpret_cast<const BYTE*>(cmd.c_str()),
                            static_cast<DWORD>((cmd.size() + 1) * sizeof(wchar_t)));
         } else {
-            RegDeleteValueW(hRun, L"Slyness");
+            RegDeleteValueW(hRun, L"Worick-B.Slyness");
         }
         RegCloseKey(hRun);
     }
@@ -116,7 +116,7 @@ bool ExportPresetDialog(HWND owner) {
     if (!out.is_open()) return false;
 
     std::array<char, 128> textBuf{};
-    std::snprintf(textBuf.data(), textBuf.size(), "[Slyness]\nBrightness=%.2f\nGamma=%.2f\n",
+    std::snprintf(textBuf.data(), textBuf.size(), "[Worick-B.Slyness]\nBrightness=%.2f\nGamma=%.2f\n",
                   g_app.brightness, g_app.gamma);
     out << textBuf.data();
     return true;
@@ -158,7 +158,7 @@ void InitTrayIcon(HWND hwnd) {
     g_app.nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     g_app.nid.uCallbackMessage = WM_TRAYICON;
     g_app.nid.hIcon = LoadIconW(nullptr, MAKEINTRESOURCEW(32512));
-    std::wstring tip = L"Slyness — Brilho & Gama";
+    std::wstring tip = L"Worick B. Slyness — Brilho & Gama";
     std::copy(tip.begin(), tip.end(), std::begin(g_app.nid.szTip));
     Shell_NotifyIconW(NIM_ADD, &g_app.nid);
 }
@@ -230,7 +230,7 @@ LRESULT CALLBACK AppSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 }
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR lpCmdLine, int) {
-    HANDLE hMutex = CreateMutexW(nullptr, TRUE, L"Slyness_SingleInstance_Mutex");
+    HANDLE hMutex = CreateMutexW(nullptr, TRUE, L"Worick-B.Slyness_SingleInstance_Mutex");
     if (GetLastError() == ERROR_ALREADY_EXISTS) return 0;
 
     LoadSettingsFromRegistry();
@@ -240,9 +240,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR lpCmdLine, int) {
     g_app.ui = &ui;
     ui.minW = 350;
     ui.minH = 310;
-    ui.EnableThemePersistence(L"Slyness");
+    ui.EnableThemePersistence(L"Worick-B.Slyness");
 
-    if (!ui.Create("Slyness", 370, 340)) return 1;
+    if (!ui.Create("Worick-B.Slyness", 370, 340)) return 1;
 
     if (lpCmdLine && std::string_view(lpCmdLine).find("--minimized") != std::string_view::npos) {
         ShowWindow(ui.hwnd, SW_HIDE);
