@@ -157,7 +157,7 @@ void InitTrayIcon(HWND hwnd) {
     g_app.nid.uID = 1;
     g_app.nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     g_app.nid.uCallbackMessage = WM_TRAYICON;
-    g_app.nid.hIcon = LoadIconW(nullptr, MAKEINTRESOURCEW(32512));
+    g_app.nid.hIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
     std::wstring tip = L"Worick B. Slyness — Brilho & Gama";
     std::copy(tip.begin(), tip.end(), std::begin(g_app.nid.szTip));
     Shell_NotifyIconW(NIM_ADD, &g_app.nid);
@@ -242,7 +242,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR lpCmdLine, int) {
     ui.minH = 310;
     ui.EnableThemePersistence(L"Worick-B.Slyness");
 
-    if (!ui.Create("Worick-B.Slyness", 370, 340)) return 1;
+    HICON hAppIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
+    if (!ui.Create("Worick-B.Slyness", 370, 340, hAppIcon)) return 1;
 
     if (lpCmdLine && std::string_view(lpCmdLine).find("--minimized") != std::string_view::npos) {
         ShowWindow(ui.hwnd, SW_HIDE);
