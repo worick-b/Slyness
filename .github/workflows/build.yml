@@ -1,0 +1,41 @@
+name: Build Worick B. Slyness
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Slyness
+        uses: actions/checkout@v6
+
+      - name: Checkout KiraThorneUI
+        uses: actions/checkout@v6
+        with:
+          repository: worick-b/KiraThorneUI
+          path: external/KiraThorneUI
+          sparse-checkout: include
+
+      - name: Build Slyness.exe (C++17 / MinGW-w64)
+        shell: pwsh
+        run: |
+          g++ main.cpp -Iexternal/KiraThorneUI/include -o "Worick-B.Slyness.exe" `
+            -std=c++17 -DUNICODE -D_UNICODE -mwindows -static `
+            -Os -pipe -fno-math-errno -fno-trapping-math -fno-rtti `
+            -ffunction-sections -fdata-sections -Wl,--gc-sections -s `
+            -Wall -Wextra -Wno-unused-function -Wno-attributes `
+            -Wno-cast-function-type -Wno-ignored-qualifiers `
+            -lcomctl32 -lcomdlg32 -ldwmapi -lgdi32 -luser32 -lshell32 -ladvapi32 -lmsimg32
+
+      - name: Publish to Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest
+          name: Latest Build
+          files: Worick B. Slyness.exe
+          make_latest: true
