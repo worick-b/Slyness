@@ -37,5 +37,5 @@ jobs:
         with:
           tag_name: latest
           name: Latest Build
-          files: Worick B. Slyness.exe
+          files: Worick-B.Slyness.exe
           make_latest: true
