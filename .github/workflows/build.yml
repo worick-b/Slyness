@@ -4,10 +4,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  build-slyness:
     runs-on: windows-latest
 
     steps:
@@ -33,11 +37,41 @@ jobs:
             -Wno-cast-function-type -Wno-ignored-qualifiers \
             -lcomctl32 -lcomdlg32 -ldwmapi -lgdi32 -luser32 -lshell32 -ladvapi32 -lmsimg32
 
+      - name: Upload do artefato
+        uses: actions/upload-artifact@v6
+        with:
+          name: slyness-win64
+          path: Worick-B.Slyness.exe
+          retention-days: 7
+
+  publish-release:
+    needs: build-slyness
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Baixar artefato
+        uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
+      - name: Gerar checksum SHA256
+        run: sha256sum Worick-B.Slyness.exe > sha256sums.txt
+
+      - name: Gerar comprovante de origem (Attestation)
+        uses: actions/attest@v4
+        with:
+          subject-path: 'Worick-B.Slyness.exe'
+
       - name: Publish to Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: latest
           name: Latest Build
-          files: Worick-B.Slyness.exe
           make_latest: true
           fail_on_unmatched_files: true
+          files: |
+            Worick-B.Slyness.exe
+            sha256sums.txt
